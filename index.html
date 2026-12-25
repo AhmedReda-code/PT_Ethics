@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PT Ethics Study App: Modules 3 and 4</title>
+<meta name="claude:search" content="A mobile-friendly study app for a physical therapy ethics course. It has two modules, Patient Rights and Responsibilities and Physical Therapist Qualifications. Each has short lessons, then a quiz with case scenarios that must be passed to unlock the next module. Looks like a clean learning app with cards and progress bar.">
+<style>
+:root{--bg:#f4f7f9;--card:#fff;--ink:#14323f;--mut:#5b7480;--pri:#0f8b8d;--pri2:#0b6b6d;--ok:#2e9e5b;--bad:#d64545;--line:#dbe5ea;--soft:#e4f3f3}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a1f;--card:#17262d;--ink:#e8f1f4;--mut:#9ab3bd;--pri:#3cc0c2;--pri2:#5fd3d5;--ok:#4cc27d;--bad:#ef7070;--line:#2a3d46;--soft:#173238}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(135deg,#0f8b8d,#0b5d78);color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:17px;font-weight:700}
+header small{opacity:.85;font-size:12px}
+.bar{height:6px;background:rgba(255,255,255,.28);border-radius:4px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0;transition:width .4s}
+main{max-width:640px;margin:0 auto;padding:14px 14px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+h2{font-size:19px;margin:4px 0 8px}h3{font-size:16px;margin:0 0 6px;color:var(--pri2)}
+p{margin:6px 0}ul{margin:6px 0;padding-left:20px}li{margin:4px 0}
+.mut{color:var(--mut);font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;background:var(--pri);color:#fff;cursor:pointer;margin-top:10px}
+.btn.alt{background:var(--soft);color:var(--pri2)}
+.btn:disabled{opacity:.45}
+.mod{display:flex;gap:12px;align-items:center;cursor:pointer}
+.mod .n{width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--pri2);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.mod.locked{opacity:.55}
+.tag{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--pri2);font-weight:600}
+.tag.done{background:#d9f2e3;color:#1c7a45}
+.pill{display:inline-block;background:var(--soft);color:var(--pri2);border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700;margin-right:6px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;font-size:15px;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:rgba(46,158,91,.13)}
+.opt.bad{border-color:var(--bad);background:rgba(214,69,69,.12)}
+.exp{margin-top:10px;padding:10px;border-radius:10px;background:var(--soft);font-size:14px}
+.case{border-left:4px solid var(--pri);background:var(--soft);padding:10px 12px;border-radius:8px;margin:8px 0;font-size:15px}
+.score{font-size:42px;font-weight:800;text-align:center;color:var(--pri2)}
+.center{text-align:center}
+.back{background:none;border:0;color:var(--pri2);font-weight:600;font-size:15px;padding:6px 0;cursor:pointer}
+footer{text-align:center;font-size:12px;color:var(--mut);padding:10px}
+</style>
+<header>
+  <h1>PT Ethics Study App</h1>
+  <small>Level 1 Physical Therapy · Modules 3 and 4</small>
+  <div class="bar"><i id="pbar"></i></div>
+</header>
+<main id="app"></main>
+<footer>Extra 23 · Ethics extracurricular activity</footer>
+
+<script>
+const PASS = 0.7;
+const MODULES = [
+{ id:3, title:"Patient Rights and Responsibilities", icon:"3",
+  lessons:[
+   {t:"Research ethics: the basics", b:`<p><b>Research</b> is a process for collecting, analyzing and interpreting information to answer questions.</p>
+     <h3>Why research ethics?</h3><ul><li><b>Respect</b> for those who take part</li><li><b>Safety</b>: no unreasonable or unsafe demands</li><li><b>Shared knowledge</b> with all concerned</li><li><b>Common standard</b> for everyone</li></ul>
+     <h3>Ethics Committee and IRB</h3><p>They decide whether the rights and welfare of subjects are adequately protected, and check that the study follows sound ethical and scientific principles.</p>`},
+   {t:"Belmont Report (1979)", b:`<p>Three principles guide research:</p><ul>
+     <li><b>Respect for persons</b>: each person has individual rights. In practice: autonomy, informed consent, privacy and confidentiality.</li>
+     <li><b>Beneficence</b>: provide benefit, protect from harm, limit physical, psychological and social risk. In practice: a risk-benefit assessment and standard procedures.</li>
+     <li><b>Justice</b>: equitable selection of subjects. Include all groups that may benefit; do not single out one group.</li></ul>`},
+   {t:"Six norms of research", b:`<ol><li><b>Valid research design</b>: considers relevant theory, methods and prior findings</li>
+     <li><b>Competence of researcher</b>: capable of carrying out the procedures</li>
+     <li><b>Identification of consequences</b>: assess risks and benefits (maximize benefit, minimize risk)</li>
+     <li><b>Selection of subjects</b>: appropriate, representative, and adequate in number</li>
+     <li><b>Voluntary informed consent</b>: obtained before the study, with no undue threat or inducement, and with enough information</li>
+     <li><b>Compensation for injury</b>: responsibility for what happens to the subject</li></ol>`},
+   {t:"Research misconduct", b:`<ul><li><b>Fabrication</b>: making up data or results and recording or reporting them.</li>
+     <li><b>Falsification</b>: manipulating materials, equipment or processes, or changing or omitting data so the research is not accurately represented.</li>
+     <li><b>Plagiarism</b>: using another person's ideas, processes, results or words without appropriate credit.</li></ul>`},
+   {t:"Five patient rights", b:`<ol><li><b>Access to care</b>: highest standards regardless of race, religion, national origin, disability, gender, sexual orientation, age, military service or source of payment.</li>
+     <li><b>Information</b>: clear explanation of diagnosis and treatment (benefits, drawbacks, likelihood of success, results of non-treatment, alternatives); information about the professionals involved; take part in decisions with informed consent. In life-threatening emergencies with an unconscious or incompetent patient, treatment may be given without consent. Be told truthfully when needs exceed the hospital's capability.</li>
+     <li><b>Respect, dignity and safety</b>: considerate care, free from physical or verbal abuse or harassment; respect for dying patients and for personal beliefs and values.</li>
+     <li><b>Choice and participation</b>: take part in the plan of care; refuse research; ask for a second opinion; have a companion; get copies of medical records and bill details.</li>
+     <li><b>Confidentiality</b>: communications and records are confidential as far as the law allows; privacy during discussion, consultation, examination and treatment.</li></ol>`},
+   {t:"Ten patient responsibilities", b:`<ol><li>Provide correct and complete information about your health history</li>
+     <li>Report changes in condition, symptoms or allergies</li>
+     <li>Report if you do not understand the planned treatment or your part</li>
+     <li>Follow the agreed treatment plan</li>
+     <li>Keep appointments</li>
+     <li>Treat others with respect</li>
+     <li>Follow facility rules on smoking, noise and electrical equipment</li>
+     <li>Accept responsibility if you refuse planned treatment</li>
+     <li>Pay for your care</li>
+     <li>Respect the property and rights of others</li></ol>`}
+  ],
+  quiz:[
+   {q:"Which Belmont principle includes autonomy and informed consent?",o:["Beneficence","Respect for persons","Justice","Compensation"],a:1,e:"Respect for persons: each person has individual rights, including autonomy, informed consent, privacy and confidentiality."},
+   {q:"Making up data or results is called:",o:["Falsification","Plagiarism","Fabrication","Beneficence"],a:2,e:"Fabrication is making up data or results. Falsification is manipulating or omitting real data."},
+   {q:"Who decides whether the rights and welfare of research subjects are adequately protected?",o:["The Ethics Committee / IRB","The sponsor","The researcher alone","The patient's family"],a:0,e:"The Ethics Committee and IRB review whether subjects are protected and the study is sound."},
+   {q:"Which of these is a patient RESPONSIBILITY, not a right?",o:["Access to care","Confidentiality","Report changes in symptoms or allergies","Get copies of medical records"],a:2,e:"Reporting changes in condition, symptoms or allergies is one of the ten patient responsibilities."},
+   {q:"The justice principle in the Belmont Report means:",o:["Reducing all risk to zero","Equitable selection of subjects","Paying subjects","Publishing results quickly"],a:1,e:"Justice means equitable selection: include all groups that may benefit and do not single out one group."},
+   {q:"An unconscious patient arrives in a life-threatening emergency. Treatment may be given:",o:["Only after the family signs","Only after a court order","Without consent","Never"],a:2,e:"In life-threatening emergencies, when the patient is incompetent or unconscious, appropriate treatment may be given without consent."},
+   {q:"Using another person's ideas or words without credit is:",o:["Fabrication","Falsification","Beneficence","Plagiarism"],a:3,e:"That is plagiarism, one of the three types of research misconduct."},
+   {q:"CASE 1: A therapist invites a patient to join a study. The patient hesitates, and the therapist hints that care may not be as good if they refuse. What is violated?",o:["The right to refuse research and the norm of voluntary consent without threat","Only the patient's responsibility to pay","Nothing, this is normal","The duty to keep appointments"],a:0,c:true,e:"Patients have the right to refuse research, and consent must be voluntary, with no undue threat or inducement."},
+   {q:"CASE 2: Two therapists discuss a patient's diagnosis loudly in the hospital cafeteria. Which right is violated?",o:["Access to care","Choice and participation","Confidentiality","Information"],a:2,c:true,e:"Case discussion must be conducted discreetly. Records and communications are confidential."},
+   {q:"CASE 3: A patient skips three sessions, ignores the home program, then complains of no improvement. Which responsibilities did the patient neglect?",o:["Pay for care","Keep appointments and follow the agreed treatment plan","Respect facility rules","Treat others with respect"],a:1,c:true,e:"Patients must keep appointments and follow the agreed treatment plan, and accept responsibility if they refuse planned treatment."}
+  ]},
+{ id:4, title:"Physical Therapist Qualifications", icon:"4",
+  lessons:[
+   {t:"Why qualifications matter", b:`<p>Physical therapists must fully understand ethical codes, customs, traditions and responsibilities, especially toward <b>patients</b>, <b>other team members</b> and <b>society</b>.</p>
+     <p>There are <b>18 essential qualifications</b>:</p><p class="mut">1 Communication · 2 Respect values · 3 Time respect · 4 Professional limits · 5 Honesty · 6 Knowledge · 7 Patience · 8 Tact · 9 Creativity and imagination · 10 Enthusiasm · 11 Power of observation · 12 Desire to help · 13 Emotional state · 14 Humor · 15 Code of ethics · 16 Team work · 17 Ability to change · 18 Other qualities</p>`},
+   {t:"Qualities 1 to 4", b:`<ul><li><b>1. Communication</b>: good communication skills.</li><li><b>2. Respect values</b>: respect all the patient's values.</li>
+     <li><b>3. Time respect</b>: respect your timetable for work, clinic and private cases.</li>
+     <li><b>4. Professional limits</b>: know what you may and may not do, and when to refer or say no, always for the patient's benefit.</li></ul>`},
+   {t:"Qualities 5 and 6", b:`<ul><li><b>5. Honesty</b>: tell the truth, no cheating or stealing. It covers your opinions, statements, job, service and practice.</li>
+     <li><b>6. Knowledge</b>: good knowledge of basic sciences (anatomy, physiology, biology, chemistry; a bachelor's degree is required), plus general knowledge of life and community and the customs and traditions of different patients, to avoid inconvenience. PTs measure, calculate, reason and evaluate data, prioritize treatments, monitor and record outcomes, and understand 3D anatomical relationships.</li></ul>`},
+   {t:"Qualities 7 to 10", b:`<ul><li><b>7. Patience</b>: accept delay, annoyance or suffering from patients and others without complaint.</li>
+     <li><b>8. Tact</b>: skill at not offending people, and gaining goodwill by saying or doing the right thing at the right time.</li>
+     <li><b>9. Creativity, imagination and conceptualization</b>: forming ideas and creating problem-solving items for the patient's complaint.</li>
+     <li><b>10. Enthusiasm</b>: strong interest and great eagerness.</li></ul>`},
+   {t:"Qualities 11 to 14", b:`<ul><li><b>11. Power of observation</b>: picks up the patient's problem at the first look and visit, and notices unusual changes or new symptoms during treatment. Observe from afar and up close, and concentrate on small things.</li>
+     <li><b>12. Desire to help</b>: wanting to help others, especially patients; it takes activity and energy.</li>
+     <li><b>13. Emotional state</b>: adjust and control emotional reactions toward patients; do not get involved in the patient's problems.</li>
+     <li><b>14. Humor</b>: good humor and cheerfulness are infectious; it comes from goodness of heart, patience and tolerance.</li></ul>`},
+   {t:"Qualities 15 to 18", b:`<ul><li><b>15. Code of ethics</b>: follow the profession's code, and differentiate between clinical and ethical decision making.</li>
+     <li><b>16. Team work</b>: cooperate with the team for the patients' benefit.</li>
+     <li><b>17. Ability to change</b>: develop according to community needs and valid advancement.</li>
+     <li><b>18. Other qualities</b>: compassion; flexibility, adaptability and cultural sensitivity (hospitals, clinics, schools, homes); sound ethical judgment under stress; physical stamina.</li></ul>`}
+  ],
+  quiz:[
+   {q:"How many essential qualifications of a physical therapist does the lecture list?",o:["10","12","18","25"],a:2,e:"The lecture lists 18 essential qualifications."},
+   {q:"\"Professional limits\" means:",o:["Working only fixed hours","Knowing what you may do, what you may not, and when to refer or say no","Never talking to patients about prices","Refusing all new patients"],a:1,e:"Know your limits and refer or say no when needed, always for the patient's benefit."},
+   {q:"Tact is best described as:",o:["Knowing basic sciences","Skill at not offending people by saying or doing the right thing at the right time","Accepting delay without complaint","Controlling emotions"],a:1,e:"Tact is about not offending people and gaining goodwill through the right words and actions at the right time."},
+   {q:"Power of observation helps the PT to:",o:["Pick up the patient's problem at first look and notice new symptoms during treatment","Memorize protocols","Avoid team work","Set appointment times"],a:0,e:"Observation lets the PT identify problems early and spot unusual changes during treatment."},
+   {q:"Controlling emotional reactions and not getting involved in the patient's problems relates to:",o:["Humor","Patience","Emotional state","Enthusiasm"],a:2,e:"Quality 13, Emotional state: adjust and control emotional reactions toward patients."},
+   {q:"Which sciences does the Knowledge quality emphasize?",o:["Law, economics, politics","Anatomy, physiology, biology, chemistry","Art, music, drama","Marketing and finance"],a:1,e:"A bachelor's degree is required, with emphasis on anatomy, physiology, biology and chemistry."},
+   {q:"Following the code of ethics also means the PT can:",o:["Ignore clinical decisions","Differentiate between clinical and ethical decision making","Avoid the team","Skip documentation"],a:1,e:"Quality 15: follow the code of ethics and differentiate between clinical and ethical decision making."},
+   {q:"CASE 1: A patient asks for a technique that is outside your training. What do you do?",o:["Try it anyway to avoid disappointing them","Tell them it is not needed","Say no or refer to a qualified colleague, for the patient's benefit","Ask a student to do it"],a:2,c:true,e:"Professional limits: know what you may not do, and refer or say no when needed."},
+   {q:"CASE 2: A therapist is regularly 30 minutes late to private cases and the clinic timetable. Which quality is lacking?",o:["Humor","Time respect","Creativity","Enthusiasm"],a:1,c:true,e:"Time respect: respect your timetable for work, clinic and private cases."},
+   {q:"CASE 3: A patient from a different cultural background has customs that affect how treatment is delivered. What should the therapist do?",o:["Insist on the usual routine","Use knowledge of customs and respect the patient's values, adapting the approach","Refuse to treat","Make jokes about it to relax them"],a:1,c:true,e:"Respect all the patient's values and know the customs and traditions of different patients to avoid inconvenience (cultural sensitivity)."}
+  ]}
+];
+
+let S = {view:"home", mod:null, lesson:0, qi:0, score:0, picked:null, done:{}, best:{}};
+try{const x=JSON.parse(localStorage.getItem("pt23")||"null"); if(x){S.done=x.done||{};S.best=x.best||{};}}catch(e){}
+function save(){try{localStorage.setItem("pt23",JSON.stringify({done:S.done,best:S.best}))}catch(e){}}
+const $=id=>document.getElementById(id);
+function unlocked(i){return i===0||S.done[MODULES[i-1].id]}
+function progress(){
+  const total=MODULES.length; let n=0; MODULES.forEach(m=>{if(S.done[m.id])n++});
+  $("pbar").style.width=(n/total*100)+"%";
+}
+function render(){
+  progress();
+  const app=$("app"); let h="";
+  if(S.view==="home"){
+    h+=`<div class="card"><h2>Welcome 👋</h2><p class="mut">Study each module, then pass its quiz (at least 70%) to unlock the next one.</p></div>`;
+    MODULES.forEach((m,i)=>{
+      const un=unlocked(i), dn=S.done[m.id];
+      h+=`<div class="card mod ${un?"":"locked"}" onclick="openMod(${i})"><div class="n">${un?m.icon:"🔒"}</div><div><b>Module ${m.id}: ${m.title}</b><br><span class="tag ${dn?"done":""}">${dn?"Passed · best "+S.best[m.id]+"/"+m.quiz.length:(un?m.lessons.length+" lessons · "+m.quiz.length+" questions":"Locked")}</span></div></div>`;
+    });
+    if(MODULES.every(m=>S.done[m.id])) h+=`<div class="card center"><h2>🎉 All modules completed!</h2><p>Great work, Group 23.</p></div>`;
+    h+=`<button class="btn alt" onclick="resetAll()">Reset progress</button>`;
+  } else if(S.view==="mod"){
+    const m=MODULES[S.mod];
+    h+=`<button class="back" onclick="go('home')">← Modules</button><div class="card"><h2>Module ${m.id}: ${m.title}</h2><p class="mut">Open each lesson, then take the quiz.</p></div>`;
+    m.lessons.forEach((l,i)=>{h+=`<div class="card mod" onclick="openLesson(${i})"><div class="n">${i+1}</div><div><b>${l.t}</b></div></div>`});
+    h+=`<button class="btn" onclick="startQuiz()">Start the quiz (applied questions + cases)</button>`;
+  } else if(S.view==="lesson"){
+    const m=MODULES[S.mod], l=m.lessons[S.lesson];
+    h+=`<button class="back" onclick="go('mod')">← Module ${m.id}</button><div class="card"><span class="pill">Lesson ${S.lesson+1}/${m.lessons.length}</span><h2>${l.t}</h2>${l.b}</div>`;
+    h+=S.lesson<m.lessons.length-1?`<button class="btn" onclick="S.lesson++;render();scrollTo(0,0)">Next lesson →</button>`:`<button class="btn" onclick="startQuiz()">Take the quiz →</button>`;
+    if(S.lesson>0) h+=`<button class="btn alt" onclick="S.lesson--;render();scrollTo(0,0)">← Previous</button>`;
+  } else if(S.view==="quiz"){
+    const m=MODULES[S.mod], q=m.quiz[S.qi];
+    h+=`<div class="card"><span class="pill">${q.c?"Case scenario":"Question"} ${S.qi+1}/${m.quiz.length}</span><p style="margin-top:10px"><b>${q.q}</b></p>`;
+    q.o.forEach((o,i)=>{
+      let cls="";
+      if(S.picked!==null){ if(i===q.a)cls="ok"; else if(i===S.picked)cls="bad"; }
+      h+=`<button class="opt ${cls}" ${S.picked!==null?"disabled":""} onclick="pick(${i})">${o}</button>`;
+    });
+    if(S.picked!==null){
+      h+=`<div class="exp"><b>${S.picked===q.a?"✅ Correct":"❌ Not quite"}.</b> ${q.e}</div>`;
+    }
+    h+=`</div>`;
+    if(S.picked!==null) h+=`<button class="btn" onclick="nextQ()">${S.qi<m.quiz.length-1?"Next →":"See result"}</button>`;
+  } else if(S.view==="result"){
+    const m=MODULES[S.mod], tot=m.quiz.length, ok=S.score/tot>=PASS;
+    h+=`<div class="card center"><div class="score">${S.score}/${tot}</div><h2>${ok?"Passed! 🎉":"Not yet"}</h2><p class="mut">${ok?(S.mod<MODULES.length-1?"The next module is now unlocked.":"You finished the last module."):"You need at least "+Math.ceil(tot*PASS)+" correct answers. Review the lessons and try again."}</p></div>`;
+    if(ok&&S.mod<MODULES.length-1) h+=`<button class="btn" onclick="openMod(${S.mod+1})">Go to Module ${MODULES[S.mod+1].id} →</button>`;
+    h+=`<button class="btn alt" onclick="startQuiz()">Retry quiz</button><button class="btn alt" onclick="go('mod')">Review lessons</button><button class="btn alt" onclick="go('home')">Home</button>`;
+  }
+  app.innerHTML=h;
+}
+function go(v){S.view=v;render();scrollTo(0,0)}
+function openMod(i){if(!unlocked(i)){return} S.mod=i;S.view="mod";render();scrollTo(0,0)}
+function openLesson(i){S.lesson=i;S.view="lesson";render();scrollTo(0,0)}
+function startQuiz(){S.qi=0;S.score=0;S.picked=null;S.view="quiz";render();scrollTo(0,0)}
+function pick(i){const q=MODULES[S.mod].quiz[S.qi];S.picked=i;if(i===q.a)S.score++;render()}
+function nextQ(){
+  const m=MODULES[S.mod];
+  if(S.qi<m.quiz.length-1){S.qi++;S.picked=null;render();scrollTo(0,0);return}
+  S.best[m.id]=Math.max(S.best[m.id]||0,S.score);
+  if(S.score/m.quiz.length>=PASS)S.done[m.id]=true;
+  save();S.view="result";render();scrollTo(0,0);
+}
+function resetAll(){S.done={};S.best={};save();render()}
+render();
+</script>
+</body>
+</html>
